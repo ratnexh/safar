@@ -28,6 +28,12 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 #fuel.low i{background:#ff5a3c}
 #msg{position:absolute;left:50%;top:27%;transform:translate(-50%,-50%);font-size:clamp(24px,4vw,40px);text-align:center;width:90vw;color:#fff;text-shadow:0 2px 0 var(--deep),0 0 14px #000a;opacity:0;transition:opacity .25s}
 #msg.on{opacity:1}
+#msg.wow{font-size:clamp(34px,7vw,76px);line-height:1.1;color:var(--yel);text-shadow:0 4px 0 var(--red),0 0 24px #000c;animation:wow .45s cubic-bezier(.2,1.6,.4,1)}
+#msg.wow.long{font-size:clamp(24px,4vw,42px);top:31%;max-width:22em}
+@keyframes wow{from{transform:translate(-50%,-50%) scale(.3) rotate(-6deg)}}
+@media(prefers-reduced-motion:reduce){#msg.wow{animation:none}}
+#veil,#splat{position:fixed;inset:0;pointer-events:none;opacity:0}
+#album{font-size:14px;margin:16px 0 0;width:min(520px,100%);line-height:1.35}
 #tip{position:absolute;left:50%;bottom:calc(30px + var(--b));transform:translateX(-50%);padding:6px 18px;font-size:17px;background:#1c0f12d9;border-radius:10px;text-align:center;max-width:min(520px,calc(100vw - 430px))}
 #top{position:absolute;right:calc(18px + var(--r));top:calc(18px + var(--t));display:flex;gap:8px;pointer-events:auto}
 #top button{height:44px;min-width:44px;padding:0 12px;border-radius:10px;background:#1c0f12c9;font-size:15px}
@@ -68,6 +74,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 #overB{display:flex;flex-wrap:wrap;gap:14px}.go.alt{background:#1c0f12d0;color:var(--cream);box-shadow:0 6px 0 #000a}
 #loading .bar{width:min(420px,80vw);height:12px}#loading{background:#2a0a10d8}
 @media(max-width:720px){#start{background:linear-gradient(0deg,#2a0a10f2,#2a0a10c0 70%,#2a0a1066)}.loc{min-height:78px;padding:8px 10px}.loc b{font-size:22px}.loc span{font-size:12.5px}.lvl{flex-basis:48px}}
+@media(max-height:830px) and (min-width:721px){#start h1{font-size:clamp(40px,5.4vw,60px)}#lang{margin-bottom:6px}#lang button{min-height:38px}#start h3{margin:8px 0 5px;font-size:20px}.loc{min-height:74px;padding:7px 14px 5px}.loc b{font-size:23px}#start #lead{margin:9px 0;min-height:0}.go{font-size:21px;padding:8px 30px 6px}#album{margin-top:12px}#start .keys{margin-top:10px}}
 @media(max-width:480px){#padR{flex-wrap:wrap-reverse;justify-content:flex-end;width:160px}#padR [data-k=horn]{order:3}.touch #tip{bottom:calc(206px + var(--b))}}
 @media(max-width:820px){body:not(.touch) #tip{left:auto;right:18px;transform:none;max-width:calc(100vw - 230px)}}
 @media(max-width:720px){#money{font-size:21px;padding:3px 11px 1px}#trip{top:calc(74px + var(--t));left:auto;right:calc(14px + var(--r));transform:none;width:calc(100vw - 182px)}#tripT{font-size:17px}#top button{padding:0 9px}#tip{font-size:15px}}
@@ -75,6 +82,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 </head>
 <body>
 <canvas id="c"></canvas>
+<div id="veil"></div><div id="splat"></div>
 <div id="hud" hidden>
   <div id="money" class="plate">₹ 0</div>
   <div id="goal" class="plate" hidden><span id="goalC">0:00</span><span id="goalT"></span><span id="goalH"></span></div>
@@ -95,18 +103,20 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
   <div id="lvls"></div>
   <p id="lead"></p>
   <button id="go" class="go" disabled>दुनिया बन रही है…</button>
+  <p id="album"></p>
   <div class="keys"><span><b>W A S D</b>या तीर: चलाओ</span><span><b>H</b>हॉर्न</span><span><b>C</b>कैमरा</span><span><b>R</b>सड़क पर वापस</span><span><b>M</b>संगीत</span><span><b>P</b>रुको</span></div>
 </div>
 <div id="loading" class="scr" hidden><h2 id="loadT"></h2><p id="loadS"></p><div class="bar"><i id="loadB"></i></div></div>
 <div id="over" class="scr" hidden><div id="overStars" class="stars" hidden></div><h2 id="overT"></h2><p id="overS"></p><div id="overB"></div></div>
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
-<script src="js/core.js?v=3"></script>
-<script src="js/locations.js?v=3"></script>
-<script src="js/i18n.js?v=3"></script>
-<script src="js/sky.js?v=3"></script>
-<script src="js/world.js?v=3"></script>
-<script src="js/props.js?v=3"></script>
-<script src="js/sound.js?v=3"></script>
-<script src="js/game.js?v=3"></script>
+<script src="js/core.js?v=4"></script>
+<script src="js/locations.js?v=4"></script>
+<script src="js/i18n.js?v=4"></script>
+<script src="js/sky.js?v=4"></script>
+<script src="js/world.js?v=4"></script>
+<script src="js/props.js?v=4"></script>
+<script src="js/sound.js?v=4"></script>
+<script src="js/surprise.js?v=4"></script>
+<script src="js/game.js?v=4"></script>
 </body>
 </html>

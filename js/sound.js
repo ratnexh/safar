@@ -30,6 +30,9 @@ const Snd = G.Snd = {
   good() { if (A) [392, 440, 494, 587, 784].forEach((f, i) => Snd.tone(f, A.currentTime + i * .1, .5, .12, 'triangle')); },
   bell() { if (A) for (const [m, v] of [[1, .1], [2.76, .05], [5.4, .025]]) Snd.tone(620 * m, A.currentTime, 2.2, v); },
   thud() { if (!A) return; const t = A.currentTime, o = Snd.tone(110, t, .3, .5); o.frequency.exponentialRampToValueAtTime(38, t + .25); },
+  sweep(a, b, d, v, type = 'triangle', wob = 0) { if (!A) return; const t = A.currentTime, o = Snd.tone(a, t, d, v, type); o.frequency.exponentialRampToValueAtTime(b, t + d); if (wob) { const l = A.createOscillator(), g = A.createGain(); l.frequency.value = wob; g.gain.value = a * .25; l.connect(g); g.connect(o.frequency); l.start(t); l.stop(t + d); } },
+  blast(d, v, f) { if (!A) return; const t = A.currentTime, n = noise(), q = A.createBiquadFilter(), g = A.createGain(); q.type = 'lowpass'; q.frequency.value = f * 2; g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.0001, t + d); n.connect(q); q.connect(g); g.connect(master); n.start(t); n.stop(t + d + .05); },
+  laugh() { if (A) for (let i = 0; i < 7; i++) { const t = A.currentTime + i * .17, o = Snd.tone(760 - i * 45, t, .15, .09, 'triangle'); o.frequency.exponentialRampToValueAtTime(520 - i * 35, t + .14); } },
   music() { on = !on; return on; }, mute(m) { if (A) master.gain.value = m ? 0 : .8; }
 };
 })();

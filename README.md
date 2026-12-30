@@ -48,6 +48,7 @@ All models, textures and sounds are generated in code.
 - `js/core.js`: noise, road and terrain height
 - `js/locations.js`: the four places and all level goals
 - `js/i18n.js`: English text and the language switch
+- `js/surprise.js`: turbo chai, ramps, Holi, the yeti, the flying saucer and other surprises
 - `js/sky.js`: sky and clouds
 - `js/world.js`: terrain, water, trees, grass and streaming
 - `js/props.js`: vehicles, people, animals and buildings

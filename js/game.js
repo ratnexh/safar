@@ -19,12 +19,13 @@ const size = () => { const w = innerWidth, h = innerHeight; R.setPixelRatio(rati
 /* ---------- player ---------- */
 const car = Pr.auto(); scene.add(car.g);
 const lampL = new THREE.SpotLight(0xffe2a8, 0, 95, .62, .8, .9), lampT = new THREE.Object3D(); car.g.add(lampL, lampT); lampL.position.set(0, .95, 1.35); lampT.position.set(0, -.2, 14); lampL.target = lampT;
-const P = { x: 0, y: 0, z: 0, h: 0, v: 0, st: 0, pitch: 0, roll: 0, spin: 0, slide: 0, hit: 0, lean: 0 };
+const P = { x: 0, y: 0, z: 0, h: 0, v: 0, st: 0, pitch: 0, roll: 0, spin: 0, slide: 0, hit: 0, lean: 0, alt: 0, vy: 0, yaw: 0 };
 const S = { mode: 'menu', money: 50, fuel: 100, rides: 0, far: 0, trip: null, wait: 0, coins: 0, z0: 0, lv: null, li: -1, left: 0, hits: 0, earned: 0 };
+let FX = null;                               // surprises, see surprise.js
 let best = {}; const KEY = 'safar'; try { const old = Object.keys(localStorage).find(k => k.endsWith('-safar')); best = JSON.parse(localStorage.getItem(KEY) || (old && localStorage.getItem(old)) || '{}'); } catch (e) {}
 const saveBest = () => { best.money = Math.max(best.money || 0, S.money | 0); best.far = Math.max(best.far || 0, S.far | 0); best.rides = Math.max(best.rides || 0, S.rides); try { localStorage.setItem(KEY, JSON.stringify(best)); } catch (e) {} };
 const onRoad = (z, d, o = {}) => { const r = road(z), l = Math.hypot(1, r.s); o.x = r.x + d / l; o.y = r.y; o.z = z - d * r.s / l; o.h = Math.atan2(r.s, 1); return o; };
-const reset = z => { const q = onRoad(z, 2.2); Object.assign(P, { x: q.x, z: q.z, h: q.h, v: 0, st: 0, slide: 0 }); P.y = ground(P.x, P.z); };
+const reset = z => { const q = onRoad(z, 2.2); Object.assign(P, { x: q.x, z: q.z, h: q.h, v: 0, st: 0, slide: 0, alt: 0, vy: 0 }); P.y = ground(P.x, P.z); };
 
 /* ---------- places and names ---------- */
 const vill = j => { const v = G.loc.vill; return v[((j % v.length) + v.length) % v.length]; };
@@ -40,7 +41,7 @@ function makeSlot(k) {
   if (!nearStop) {
     if (a < .11) s.objs.push(put(Pr.roadSign(b * 30 | 0, G.loc), z, 7.6, Math.PI + .12, .1));
     else if (a < .17) s.objs.push(put(Pr.prayerFlags(G.loc.flags), z, 0, 0, 0));
-    if (b < .2 && Math.abs(z - S.z0) > 170) { const big = G.loc.animal === 'elephant', c = put(Pr[G.loc.animal](k), z, 1.6 + a * 1.6, a * 6.28); c.userData = { d: 1.6 + a * 1.6, z, to: null, r: big ? 1.7 : 1.2, base: c.position.y }; cows.add(c); s.cows.push(c); }
+    if (b < .2 && Math.abs(z - S.z0) > 170 && !FX.noCow(z)) { const big = G.loc.animal === 'elephant', c = put(Pr[G.loc.animal](k), z, 1.6 + a * 1.6, a * 6.28); c.userData = { d: 1.6 + a * 1.6, z, to: null, r: big ? 1.7 : 1.2, base: c.position.y }; cows.add(c); s.cows.push(c); }
     else if (b < .55) { const w = a < .5 ? 2.2 : -2.2; for (let i = 0; i < 6; i++) { const m = coinProto.clone(); put(m, z - 12 + i * 4.4, b < .3 ? Math.sin(i * .9 + a * 6) * 2.4 : w, 0); m.position.y += 1; coins.add(m); s.coins.push(m); } }
   }
   if (G.loc.id === 'kerala' && k % 4 === 0) for (const d of [95, -95]) { const q = onRoad(z, d); if (terrain(q.x, q.z) < -3 && terrain(q.x + 9, q.z) < -1.5 && terrain(q.x - 9, q.z) < -1.5) { const n = Pr.naav(); n.position.set(q.x, 0, q.z); n.rotation.y = q.h + (a - .5) * 1.4; scene.add(n); s.objs.push(n); break; } }
@@ -55,7 +56,7 @@ function makeStop(j) {
   for (const [i, dz, d, f] of [[0, 17, 16.5, L], [1, -14, -16, -L], [2, 8, -17, -L]]) add(Pr[B[0]](Math.abs(j) + i), dz, d, f, 3.8);
   add(Pr.prayerFlags(G.loc.flags, 17, 7), 24, 0, 0); add(Pr.person(j * 5 + 3), -5, -9, 1.2); add(Pr.person(j * 5 + 4), -5.9, -9.6, 1.9);
   const s = { j, z, o, solid, who: null };
-  if (j !== S.noWait) { s.seed = Math.abs(j * 31 + 7); s.who = Pr.person(s.seed); put(s.who, z, 6.5, L); s.who.userData.y = s.who.position.y; }
+  if (j !== S.noWait) { s.seed = Math.abs(j * 31 + 7); s.sp = FX.special(j); s.who = s.sp ? FX.who(s.sp) : Pr.person(s.seed); put(s.who, z, 6.5, L); s.who.userData.y = s.who.position.y; }
   return s;
 }
 const dropStop = s => { s.o.forEach(m => { scene.remove(m); flat(m); }); if (s.who) { scene.remove(s.who); flat(s.who); } };
@@ -70,13 +71,13 @@ function stream(force) {
 }
 
 /* ---------- messages ---------- */
-let mT = 0; const say = (t, s = 2.4) => { $('msg').textContent = t; $('msg').classList.add('on'); mT = s; };
+let mT = 0; const say = (t, s = 2.4, big = false) => { if (!big && mT > .6 && $('msg').classList.contains('wow')) return; const m = $('msg'); m.textContent = t; m.classList.remove('wow'); m.classList.toggle('long', t.length > 26); if (big) { m.offsetWidth; m.classList.add('wow'); } m.classList.add('on'); mT = s; };
 let tipNow = ''; const tip = t => { if (t === tipNow) return; tipNow = t; $('tip').hidden = !t; $('tip').textContent = t || ''; };
 
 /* ---------- input ---------- */
 const K = {}, MAP = { ArrowUp: 'up', KeyW: 'up', ArrowDown: 'down', KeyS: 'down', ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'right', Space: 'brake' };
 let view = 0, ox = 0, oy = 0, drag = null, hornT = 0;
-const horn = () => { if (S.mode !== 'play') return; Snd.horn(); hornT = .7; };
+const horn = () => { if (S.mode !== 'play') return; Snd.horn(); hornT = .7; FX.horn(); };
 const nextView = () => { view = (view + 1) % 3; ox = oy = 0; };
 const nextTime = () => { if (S.lv) return; const L = [.27, .5, .715, .748, .95], i = L.findIndex(t => t > sky.t + .012), t = L[i < 0 ? 0 : i]; sky.jump(t); say([_t('सुबह'), _t('दोपहर'), _t('सुनहरी शाम'), _t('सूर्यास्त'), _t('रात')][i < 0 ? 0 : i], 1.4); };
 const music = () => say(Snd.music() ? _t('संगीत चालू') : _t('संगीत बंद'), 1.2);
@@ -105,31 +106,33 @@ function kerb(z, side) { if (Math.abs(z - stopZ(stopNear(z))) < 34) return false
 function drive(dt) {
   const play = S.mode === 'play', gas = play && S.fuel > 0 ? (K.up ? 1 : 0) : 0, br = play && (K.down || K.brake) ? 1 : 0, steer = play ? (K.right ? 1 : 0) - (K.left ? 1 : 0) : 0;
   P.st += (steer - P.st) * Math.min(1, dt * (steer ? 5 : 8)); P.hit = Math.max(0, P.hit - dt);
-  const q = nearest(P.x, P.z, NR), off = Math.abs(q.d) > 5, rh = Math.atan2(q.s, 1), top = off ? 8 : 20;
+  const q = nearest(P.x, P.z, NR), air = FX.air, free = air || FX.big, off = !air && Math.abs(q.d) > 5, rh = Math.atan2(q.s, 1), top = (off ? 8 : 20) + (FX.turbo ? 13 : 0);
   let a = gas * (P.v < 0 ? 9 : 5.6 * (1 - Math.max(0, P.v) / (top + .01)));
   if (br) a -= P.v > .3 ? 12 : K.down ? 3.2 * (1 + P.v / 4) : 0; 
   a -= P.v * (.05 + (gas ? 0 : .22)) + Math.sin(-P.pitch) * -9.8 * -.45;
+  if (FX.turbo && play && !br) a += 9 * Math.max(0, 1 - P.v / top);
   if (P.v > top) a -= (P.v - top) * 1.6;
   if (!gas) a -= Math.sign(P.v) * Math.min(.45, Math.abs(P.v) / dt);
-  P.v += a * dt; if (!gas && !br && Math.abs(P.v) < .25) P.v = 0; if (K.brake && Math.abs(P.v) < .4) P.v = 0; P.v = clamp(P.v, -4, 22);
+  P.v += a * dt; if (!gas && !br && Math.abs(P.v) < .25) P.v = 0; if (K.brake && Math.abs(P.v) < .4) P.v = 0; P.v = clamp(P.v, -4, 34); FX.fly(dt);
   const ang = P.st * lerp(.52, .085, clamp(Math.abs(P.v) / 20, 0, 1) ** .7); P.h -= P.v * Math.tan(ang) / 2.3 * dt;
   let dh = rh - P.h; dh = Math.atan2(Math.sin(dh), Math.cos(dh)); if (!steer && !off && Math.abs(dh) < .7 && P.v > 2) P.h += dh * Math.min(1, dt * 1.5);
   let nx = P.x + Math.sin(P.h) * P.v * dt, nz = P.z + Math.cos(P.h) * P.v * dt;
+  if (air) { P.h += dh * Math.min(1, dt * (steer ? 1.5 : 5)); const e = nearest(nx, nz, NR), l = Math.hypot(1, e.s), D = clamp(steer ? e.d : e.d + (2.2 - e.d) * Math.min(1, dt), -4.2, 4.2); nx = e.x + D / l; nz = e.z - D * e.s / l; q.d = D; }
   // steep cliffs simply refuse you
   const gy = ground(nx, nz), rise = (gy - P.y) / Math.max(.02, Math.abs(P.v) * dt); if (off && rise > .75 && Math.abs(P.v) > .2) { P.v *= -.25; nx = P.x; nz = P.z; }
   const e = nearest(nx, nz, NR); if (Math.abs(q.d) < 5.05 && Math.abs(e.d) > 4.95 && kerb(e.z, Math.sign(e.d))) { const l = Math.hypot(1, e.s), D = Math.sign(e.d) * 4.93; nx = e.x + D / l; nz = e.z - D * e.s / l; if (P.v > 7) { P.v *= 1 - dt * 1.8; mood(dt * 6); } P.h += dh * Math.min(1, dt * 4); }
   P.x = nx; P.z = nz;
   const hit = (x, z, r) => { const dx = P.x - x, dz = P.z - z, l = Math.hypot(dx, dz), m = r + .85; if (l < m && l > 0) { P.x = x + dx / l * m; P.z = z + dz / l * m; return true; } };
-  if (off) for (const [x, z, r] of world.treesNear(P.x, P.z)) if (hit(x, z, r)) { if (Math.abs(P.v) > 3) bump(_t('ध्यान से!'), 14, -P.v * .3); else P.v *= .5; }
-  for (const s of stops.values()) if (Math.abs(s.z - P.z) < 50) for (const [x, z, r] of s.solid) if (hit(x, z, r)) { if (Math.abs(P.v) > 3) bump(_t('अरे, घर है!'), 12, -P.v * .3); else P.v *= .5; }
-  for (const c of cows) if (Math.abs(c.userData.z - P.z) < 12 && hit(c.position.x, c.position.z, c.userData.r)) { if (P.v > 2) bump(G.loc.aSay, 16, -1.5); c.userData.to = 8.2; }
-  for (const t of trucks) { const dx = P.x - t.g.position.x, dz = P.z - t.g.position.z, c = Math.cos(t.g.rotation.y), s = Math.sin(t.g.rotation.y), lx = dx * c - dz * s, lz = dx * s + dz * c; if (Math.abs(lx) < 1.95 && Math.abs(lz) < 4.8) { const push = (lx < 0 ? -1.97 : 1.97) - lx; P.x += push * c; P.z -= push * s; bump(_t('ट्रक वाले भैया!'), 34, -Math.abs(P.v) * .4); } }
-  if (terrain(P.x, P.z) < -.35) { Snd.thud(); say(_t('ऑटो पानी में चला गया!')); S.hits++; mood(40); reset(P.z); }
+  if (off && !free) for (const [x, z, r] of world.treesNear(P.x, P.z)) if (hit(x, z, r)) { if (Math.abs(P.v) > 3) bump(_t('ध्यान से!'), 14, -P.v * .3); else P.v *= .5; }
+  if (!free) for (const s of stops.values()) if (Math.abs(s.z - P.z) < 50) for (const [x, z, r] of s.solid) if (hit(x, z, r)) { if (Math.abs(P.v) > 3) bump(_t('अरे, घर है!'), 12, -P.v * .3); else P.v *= .5; }
+  if (!free) for (const c of cows) if (Math.abs(c.userData.z - P.z) < 12 && hit(c.position.x, c.position.z, c.userData.r)) { if (P.v > 2) bump(G.loc.aSay, 16, -1.5); c.userData.to = 8.2; }
+  if (!free) for (const t of trucks) { if (t.f) continue; const dx = P.x - t.g.position.x, dz = P.z - t.g.position.z, c = Math.cos(t.g.rotation.y), s = Math.sin(t.g.rotation.y), lx = dx * c - dz * s, lz = dx * s + dz * c; if (Math.abs(lx) < 1.95 && Math.abs(lz) < 4.8) { const push = (lx < 0 ? -1.97 : 1.97) - lx; P.x += push * c; P.z -= push * s; bump(_t('ट्रक वाले भैया!'), 34, -Math.abs(P.v) * .4); } }
+  if (!air && terrain(P.x, P.z) < -.35) { Snd.thud(); say(_t('ऑटो पानी में चला गया!')); S.hits++; mood(40); reset(P.z); }
   P.y = ground(P.x, P.z);
   const sH = Math.sin(P.h), cH = Math.cos(P.h), f = ground(P.x + sH * 1.2, P.z + cH * 1.2), b = ground(P.x - sH, P.z - cH), l = ground(P.x + cH * .7, P.z - sH * .7), r = ground(P.x - cH * .7, P.z + sH * .7), k = Math.min(1, dt * 9);
   P.pitch += (-Math.atan2(f - b, 2.2) - P.pitch) * k; P.roll += (Math.atan2(l - r, 1.4) - P.roll) * k; P.lean += (P.st * P.v * .006 - P.lean) * Math.min(1, dt * 5);
-  const y = lerp(car.g.position.y, Math.max(P.y, (f + b) / 2), Math.abs(car.g.position.y - P.y) > 3 ? 1 : Math.min(1, dt * 18));
-  car.g.position.set(P.x, y, P.z); car.g.rotation.set(P.pitch, P.h, P.roll, 'YXZ');
+  const y = P.gy = lerp(P.gy ?? P.y, Math.max(P.y, (f + b) / 2), Math.abs((P.gy ?? 0) - P.y) > 3 ? 1 : Math.min(1, dt * 18));
+  car.g.position.set(P.x, y + P.alt, P.z); car.g.rotation.set(P.pitch - (air ? clamp(P.vy * .035, -.12, .4) : 0), P.h + P.yaw, P.roll, 'YXZ');
   const T = U.uTime.value, j = off ? Math.min(1, Math.abs(P.v) / 6) : .12; car.body.position.y = Math.sin(T * 47) * .004 + Math.sin(T * 19) * .03 * j; car.body.rotation.set(-a * .004, 0, P.lean + Math.sin(T * 13) * .02 * j);
   P.spin += P.v * dt / .32; car.wheels.forEach((w, i) => { w.t.rotation.x = P.spin; if (!i) w.p.rotation.y = -P.st * .5; });
   if (play) { S.fuel = Math.max(0, S.fuel - Math.abs(P.v) * dt / 38 - gas * dt * .03); S.far += Math.abs(P.v) * dt; }
@@ -141,34 +144,35 @@ let tN = 0;
 function traffic(dt) {
   if (trucks.length < 3 && Math.random() < dt * .35) { const z = P.z + 380 + Math.random() * 160; if (trucks.every(t => Math.abs(t.z - z) > 80)) { const g = Pr.truck(tN++); scene.add(g); trucks.push({ g, z, v: 8 + Math.random() * 4, honk: 0 }); } }
   for (let i = trucks.length; i--;) {
-    const t = trucks[i]; let block = false; const q = nearest(P.x, P.z, NR); if (q.d < -.2 && q.d > -5.5 && t.z - q.z > 0 && t.z - q.z < 15) block = true;
+    const t = trucks[i]; if (t.f) continue; let block = false; const q = nearest(P.x, P.z, NR); if (q.d < -.2 && q.d > -5.5 && t.z - q.z > 0 && t.z - q.z < 15) block = true;
     t.s = lerp(t.s ?? t.v, block ? 0 : t.v, Math.min(1, dt * 2)); const r = road(t.z); t.z -= t.s * dt / Math.hypot(1, r.s); const p = onRoad(t.z, -2.55); t.g.position.set(p.x, p.y + .03, p.z); t.g.rotation.set(Math.atan(road(t.z).g), p.h + Math.PI, 0, 'YXZ');
     if (block && (t.honk -= dt) < 0) { t.honk = 2.5; Snd.horn(); }
     if (t.z < P.z - 90 || t.z > P.z + 800) { scene.remove(t.g); flat(t.g); trucks.splice(i, 1); }
   }
   hornT = Math.max(0, hornT - dt);
   for (const c of cows) { const u = c.userData, gap = u.z - P.z; if (hornT > 0 && gap > -4 && gap < 38) u.to = 8.4; if (u.to !== null && u.d < u.to) { u.d += dt * 2.6; const q = onRoad(u.z, u.d); c.position.set(q.x, ground(q.x, q.z) + Math.abs(Math.sin(U.uTime.value * 7)) * .06, q.z); let a = q.h + Math.PI / 2 - c.rotation.y; a = Math.atan2(Math.sin(a), Math.cos(a)); c.rotation.y += a * Math.min(1, dt * 5); } }
-  for (const m of coins) { if (m.userData.got) continue; m.rotation.y += dt * 3; m.visible = Math.abs(m.position.z - P.z) < 190; if (m.visible && (m.position.x - P.x) ** 2 + (m.position.z - P.z) ** 2 < 2.6) { m.visible = false; m.userData.got = true; S.money += 2; S.earned += 2; S.coins++; Snd.coin(); } }
+  for (const m of coins) { if (m.userData.got) continue; m.rotation.y += dt * 3; m.visible = Math.abs(m.position.z - P.z) < 190; if (m.visible && (m.position.x - P.x) ** 2 + (m.position.z - P.z) ** 2 < (FX.big ? 14 : 2.6) && P.alt < 2) { m.visible = false; m.userData.got = true; S.money += 2; S.earned += 2; S.coins++; Snd.coin(); } }
 }
 
 /* ---------- passengers ---------- */
-let seated = null, wound = 0;
+let seated = null;
+const endTrip = ok => { const sp = S.trip?.sp; if (seated) { car.seat.remove(seated); flat(seated); seated = null; } S.trip = null; if (sp) FX.leave(sp, ok); };
 function rides(dt) {
-  const j = stopNear(P.z), s = stops.get(j), q = nearest(P.x, P.z, NR), near = s && Math.abs(P.z - s.z) < 15 && Math.abs(q.d) < 9, still = Math.abs(P.v) < 1.4; let t = '';
+  const j = stopNear(P.z), s = stops.get(j), q = nearest(P.x, P.z, NR), near = s && Math.abs(P.z - s.z) < 15 && Math.abs(q.d) < 9, still = Math.abs(P.v) < 1.4 && !FX.air; let t = '';
   const tr = S.trip;
   if (tr) {
     tr.time += dt; const left = stopZ(tr.to) - P.z;
     if (tr.to === j && near) {
       t = _t('सवारी उतारने के लिए रुको'); if (still && (S.wait += dt) > .7) {
         S.wait = 0; const quick = clamp(1.35 - tr.time / (tr.dist / 9), 0, 1), tipR = Math.round(tr.fare * (.5 * tr.mood / 100 + .3 * quick)); S.money += tr.fare + tipR; S.earned += tr.fare + tipR; S.rides++; Snd.good();
-        say(_t`${tr.name} पहुँच गए! किराया ₹${tr.fare} + बख़्शीश ₹${tipR}`, 3.4); car.seat.remove(seated); flat(seated); seated = null; S.trip = null; saveBest();
+        say(tr.sp === 'ghost' ? _t`सीट खाली थी… बस ₹${tr.fare + tipR} के सोने के सिक्के पड़े थे` : _t`${tr.name} पहुँच गए! किराया ₹${tr.fare} + बख़्शीश ₹${tipR}`, 3.4, !!tr.sp); endTrip(true); saveBest();
       }
-    } else if (left < -160) { say(_t`${vill(tr.to)} पीछे छूट गया! सवारी नाराज़ होकर उतर गई`, 3.2); car.seat.remove(seated); flat(seated); seated = null; S.trip = null; }
+    } else if (left < -160) { say(_t`${vill(tr.to)} पीछे छूट गया! सवारी नाराज़ होकर उतर गई`, 3.2); endTrip(); }
     else if (left < 90 && left > 15) t = _t`${vill(tr.to)} आ गया, धीरे करो`;
   } else if (near && s.who) {
     t = _t('सवारी बैठाने के लिए रुको'); if (still && (S.wait += dt) > .7) {
-      S.wait = 0; const w = WHO[s.seed % WHO.length], to = j + 1 + (hash(j, S.rides) > .6 ? 1 : 0), dist = stopZ(to) - P.z;
-      S.trip = { name: w[0], to, dist, fare: Math.round(25 + dist * .11), mood: 100, time: 0 }; scene.remove(s.who); flat(s.who); s.who = null; seated = Pr.person(s.seed, true); seated.scale.setScalar(.86); car.seat.add(seated); say(`${w[0]}: “${w[1]}”`, 3.4); Snd.bell();
+      S.wait = 0; const w = s.sp ? FX.WHO[s.sp] : WHO[s.seed % WHO.length], to = j + 1 + (hash(j, S.rides) > .6 ? 1 : 0), dist = stopZ(to) - P.z;
+      S.trip = { name: w[0], sp: s.sp, to, dist, fare: Math.round((25 + dist * .11) * (s.sp ? w[2] : 1)), mood: 100, time: 0 }; scene.remove(s.who); flat(s.who); s.who = null; seated = s.sp ? FX.who(s.sp, true) : Pr.person(s.seed, true); seated.scale.setScalar(.86); car.seat.add(seated); say(`${w[0]}: “${w[1]}”`, 3.4, !!s.sp); Snd.bell(); if (s.sp) FX.board(s.sp, seated);
     }
   } else if (s && s.who) { const g = s.z - P.z; if (g > 0 && g < 110) t = _t('आगे सवारी खड़ी है'); }
   if (!still) S.wait = 0;
@@ -176,7 +180,7 @@ function rides(dt) {
     if (S.money >= 1 || S.fuel < 22) { const f = Math.min(100 - S.fuel, dt * 28); S.fuel += f; S.money = Math.max(0, S.money - f * .6); t = _t('पेट्रोल भर रहा है…'); } else t = _t('पैसे ख़त्म! पहले सवारी बैठाओ');
   } else if (S.fuel < 25 && !t) { let k = j; while (!isPump(k) || stopZ(k) < P.z - 20) k++; t = _t`पेट्रोल कम है, पंप ${Math.max(0, stopZ(k) - P.z | 0)} मीटर आगे`; }
   if (Math.abs(q.d) > 45) t = _t('रास्ता भटक गए? R दबाओ');
-  tip(t);
+  tip(t && !FX.event ? t : FX.tip || t);
   S.dry = S.fuel <= 0 && Math.abs(P.v) < 1.8 ? (S.dry || 0) + dt : 0;
   if (S.dry > 1.2) { S.dry = 0; if (S.lv) return lose(_t('पेट्रोल ख़त्म!'), _t('पंप हर तीसरे गाँव में है, रुककर भर लो।')); S.mode = 'over'; saveBest(); show(_t('पेट्रोल ख़त्म!'), _t`कमाई ₹${S.money | 0} • ${S.rides} सवारी • ${(S.far / 1000).toFixed(1)} किमी। सबसे अच्छी कमाई ₹${best.money}`, [[_t('फिर से चलो'), () => play(-1)], [_t('मेन्यू'), toMenu]]); }
 }
@@ -203,9 +207,9 @@ function lose(t, s) { S.mode = 'over'; Snd.thud(); show(t, s, [[_t('फिर �
 
 /* build a place, then hand control back; a newer request cancels an older one */
 let token = 0;
-async function load(loc, z, t, on = () => {}) {
-  const my = ++token; S.mode = 'load'; for (const k in K) K[k] = 0;
-  if (seated) { car.seat.remove(seated); flat(seated); seated = null; } S.trip = null; S.z0 = z;
+async function load(loc, z, t, on = () => {}, lv = null) {
+  const my = ++token; S.mode = 'load'; S.lv = lv; for (const k in K) K[k] = 0;
+  endTrip(); FX.reset(); S.z0 = z;
   for (const s of slots.values()) dropSlot(s); slots.clear(); for (const s of stops.values()) dropStop(s); stops.clear(); for (const k of trucks) { scene.remove(k.g); flat(k.g); } trucks.length = 0; ez = 1e9;
   G.setLoc(loc); world.reset(); car.plates.forEach((p, i) => { p.visible = G.LOCS[i] === loc; }); reset(z); stream(true); world.update(P.x, P.z, 0);
   const all = world.todo.length || 1; on(0);
@@ -216,7 +220,7 @@ async function play(i) {
   const loc = G.loc, l = i < 0 ? null : loc.levels[i]; $('over').hidden = true; $('start').hidden = true; $('hud').hidden = true; $('loading').hidden = false;
   $('loadT').textContent = l ? _t`लेवल ${i + 1}: ${l.n}` : _t('खुला सफ़र'); $('loadS').textContent = l ? goalText(l) : _t('जहाँ मन करे चलो, कोई घड़ी नहीं');
   await new Promise(r => setTimeout(r, 60));
-  if (!await load(loc, (i < 0 ? 0 : i) * 2520 + 8, l ? l.t : loc.start, p => { $('loadB').style.width = p + '%'; })) return;
+  if (!await load(loc, (i < 0 ? 0 : i) * 2520 + 8, l ? l.t : loc.start, p => { $('loadB').style.width = p + '%'; }, l)) return;
   Object.assign(S, { money: 50, fuel: 100, rides: 0, far: 0, trip: null, wait: 0, coins: 0, hits: 0, earned: 0, dry: 0, lv: l, li: i, left: l ? l.time : 0, z0: P.z }); P.hit = 0;
   $('loading').hidden = true; $('goal').hidden = !l; $('bTime').hidden = !!l; resume(); say(l ? goalText(l) : _t('चलो, सवारी आगे खड़ी है!'), 3.4);
 }
@@ -232,6 +236,7 @@ function drawMenu() {
     const b = document.createElement('button'), ix = l ? i : -1, ok = open_(L.id, ix); b.className = 'lvl' + (ix === pick ? ' on' : '') + (l ? '' : ' free'); b.disabled = !ok; b.setAttribute('aria-pressed', ix === pick);
     b.innerHTML = l ? `<b>${i + 1}</b><span class="stars">${ok ? starRow(starsOf(L.id, i)) : _t('बंद')}</span>` : _t('<b>खुला सफ़र</b><span>बिना घड़ी</span>'); if (l) b.setAttribute('aria-label', _t`लेवल ${i + 1}, ${l.n}` + (ok ? '' : _t(', बंद'))); b.onclick = () => { pick = ix; drawMenu(); }; return b;
   }));
+  const seen = best.seen || [], ids = Object.keys(FX.LIST); $('album').textContent = _t`अजूबे मिले ${seen.length}/${ids.length}` + (seen.length ? ': ' + ids.filter(k => seen.includes(k)).map(k => FX.LIST[k]).join(', ') : _t('। रास्ते में नज़र रखो!'));
   const l = L.levels[pick]; $('lead').innerHTML = ''; const t = document.createElement('b'); t.textContent = l ? `${pick + 1}. ${l.n}` : _t('खुला सफ़र'); $('lead').append(t, l ? goalText(l) + _t('।') : _t('सवारी बैठाओ, किराया कमाओ, जितनी दूर जा सको जाओ।') + (best.money ? _t` सबसे अच्छी कमाई ₹${best.money}।` : ''));
 }
 const firstOpen = L => { const i = L.levels.findIndex((_, i) => !starsOf(L.id, i)); return i < 0 ? 4 : i; };
@@ -244,14 +249,14 @@ async function choose(L, force) {
 function toMenu() { $('over').hidden = true; $('hud').hidden = true; $('start').hidden = false; choose(G.loc, true); }
 
 /* ---------- camera ---------- */
-const cp = V(0, 8, -10), ct = V(0, 0, 0); let snap = true, shake = 0;
+const cp = V(0, 8, -10), ct = V(0, 0, 0); let snap = true, lifted = 0;
 function camera(dt) {
   if (!drag) { const k = Math.min(1, dt * (P.v > 3 ? 1.2 : 0)); ox -= ox * k; oy -= oy * k; }
   const c = car.g.position, menu = S.mode === 'menu'; let want, look;
-  if (view === 1 && !menu) { const f = V(0, 1.98, 1.02).applyEuler(car.g.rotation).add(c), a = P.h + ox; cp.copy(f); ct.set(f.x + Math.sin(a) * 10, f.y - P.pitch * 10 - .5 - oy * 8, f.z + Math.cos(a) * 10); cam.position.copy(cp); cam.lookAt(ct); snap = true; return; }
+  if (view === 1 && !menu) { const f = V(0, 1.98, 1.02).multiplyScalar(car.g.scale.x / 1.18).applyEuler(car.g.rotation).add(c), a = P.h + ox; cp.copy(f); ct.set(f.x + Math.sin(a) * 10, f.y - P.pitch * 10 - .5 - oy * 8, f.z + Math.cos(a) * 10); cam.position.copy(cp); cam.lookAt(ct); snap = true; return; }
   const T = U.uTime.value, a = menu ? P.h + Math.PI + .62 + Math.sin(T * .08) * .3 : P.h + Math.PI + ox + (view === 2 ? T * .16 : 0), dist = menu ? 7.6 : view === 2 ? 10 : 7.8 + Math.abs(P.v) * .085, up = menu ? 2.1 : view === 2 ? 3.2 : 3.7 + oy * 7;
-  want = V(c.x + Math.sin(a) * dist, c.y + up, c.z + Math.cos(a) * dist); want.y = Math.max(want.y, terrain(want.x, want.z) + .9, .7);
-  look = V(c.x + Math.sin(P.h) * (menu ? 1 : 3.2), c.y + (menu ? 2.1 : 1.75), c.z + Math.cos(P.h) * (menu ? 1 : 3.2));
+  lifted += ((FX.carried ? .75 : 0) - lifted) * Math.min(1, dt * 2); const bg = 1 + FX.size * 2.3 + lifted; want = V(c.x + Math.sin(a) * dist * bg, c.y + up * bg, c.z + Math.cos(a) * dist); want.y = Math.max(want.y, terrain(want.x, want.z) + .9, .7);
+  look = V(c.x + Math.sin(P.h) * (menu ? 1 : 3.2), c.y + (menu ? 2.1 : 1.75) * bg, c.z + Math.cos(P.h) * (menu ? 1 : 3.2));
   const k = snap ? 1 : 1 - Math.exp(-dt * 6.5); if (cp.distanceTo(want) > 40) cp.copy(want); cp.lerp(want, k); ct.lerp(look, snap ? 1 : 1 - Math.exp(-dt * 11)); snap = false;
   cam.position.copy(cp); if (P.hit > .5) cam.position.y += Math.sin(T * 70) * .06; cam.lookAt(ct); if (menu && cam.aspect > 1.1) { cam.rotateY(.42); cam.rotateX(-.06); }
 }
@@ -279,7 +284,7 @@ function hud(dt) {
 }
 function tick(dt, ms = 4) {
   U.uTime.value += dt;
-  if (S.mode === 'play' || S.mode === 'over') { drive(dt); traffic(dt); if (S.mode === 'play') { rides(dt); goal(dt); } } else if (S.mode === 'menu') { drive(dt); } else Snd.update(0, 0, false);
+  if (S.mode === 'play' || S.mode === 'over') { drive(dt); traffic(dt); FX.update(dt); if (S.mode === 'play') { rides(dt); goal(dt); } } else if (S.mode === 'menu') { drive(dt); } else Snd.update(0, 0, false);
   for (const s of stops.values()) if (s.who && Math.abs(s.z - P.z) < 80) s.who.position.y = s.who.userData.y + Math.abs(Math.sin(U.uTime.value * 4)) * .07;
   stream(); world.update(P.x, P.z, ms); U.uPlayer.value.set(P.x, P.y, P.z); camera(dt); sky.update(dt, P);
   const dark = 1 - smooth(-.06, .12, sky.el); lampL.intensity = dark * 110; car.tailM.color.setRGB(lerp(.5, 2.2, Math.max(dark * .5, K.brake || K.down ? 1 : 0)), .03, .02); R.toneMappingExposure = lerp(.95, 1.45, 1 - smooth(-.12, .22, sky.el)); G.glowMat.color.setRGB(lerp(.10, 2.4, dark), lerp(.08, 1.35, dark), lerp(.06, .5, dark)); car.lampM.color.setScalar(lerp(.8, 3, dark));
@@ -294,10 +299,13 @@ function loop(t) {
   if (raw < .2 && !world.todo.length) { sum += raw; if (++n === 90) { if (sum / n > 1 / 38 && slow < 4) { slow++; if (slow === 1) { ratio = Math.min(ratio, 1); size(); } else if (slow === 2) { useRefl = false; world.grassR = 40; } else if (slow === 3) { ratio = .75; size(); } else world.grassR = 0; } n = sum = 0; } }
 }
 
+/* ---------- surprises ---------- */
+FX = G.Surprise({ scene, cam, R, car, P, S, say, put, onRoad, flat, sky, trucks, coins, stops, best, saveBest, endTrip, coin: () => coinProto.clone(), dropCoin: () => {} });
+
 /* ---------- begin ---------- */
 $('go').onclick = () => { Snd.start(); play(pick); };
 await choose(G.LOCS.find(l => l.id === best.loc) || G.LOCS[0], true);
-G.game = { play, choose, load, P, S, K, tick, render, sky, world, R, scene, cam, stops, cows, trucks, coins, reset, stream, setView: v => { view = v; }, get slow() { return slow; } };
+G.game = { FX, best, play, choose, load, P, S, K, tick, render, sky, world, R, scene, cam, stops, cows, trucks, coins, reset, stream, setView: v => { view = v; }, get slow() { return slow; } };
 tick(.016); render();
 requestAnimationFrame(t => { last = t; loop(t); });
 })();
