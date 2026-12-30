@@ -1,4 +1,4 @@
-# पहाड़ी सफ़र (Pahadi Safar)
+# सफ़र (Safar)
 
 A 3D auto-rickshaw driving game set in India, made with three.js. Pick up passengers, drop them at their village, watch your petrol and honk at the cows.
 

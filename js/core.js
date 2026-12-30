@@ -1,4 +1,4 @@
-/* पहाड़ी सफ़र: noise, the spline road and the height of the land.
+/* सफ़र: noise, the spline road and the height of the land.
    Everything here is a pure function of (x, z), so the world is endless and always the same. */
 window.G = {};
 (() => {

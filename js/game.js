@@ -1,4 +1,4 @@
-/* पहाड़ी सफ़र: driving, passengers, traffic, camera and screens. */
+/* सफ़र: driving, passengers, traffic, camera and screens. */
 (async () => {
 const { U, clamp, lerp, smooth, rng, hash, road, nearest, terrain, ground, stopZ, stopNear, isPump, Snd } = G;
 const $ = id => document.getElementById(id), V = (x, y, z) => new THREE.Vector3(x, y, z);
