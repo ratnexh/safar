@@ -20,7 +20,7 @@ function sign(w, h, draw, key, glow = .0) {
   }
   const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), mat); m.castShadow = false; return m;
 }
-const text = (x, s, cx, cy, size, col, max) => { x.font = `${size}px ${FONT}`; x.fillStyle = col; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(s, cx, cy, max); };
+const text = (x, s, cx, cy, size, col, max) => { s = G.t(s); x.font = `${size}px ${FONT}`; x.fillStyle = col; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(s, cx, cy, max); };
 const board = (bg, fg, lines, edge) => (x, w, h) => { x.fillStyle = bg; x.fillRect(0, 0, w, h); x.strokeStyle = edge || fg; x.lineWidth = 10; x.strokeRect(12, 12, w - 24, h - 24); lines.forEach((l, i) => text(x, l, w / 2, h * (i + .5) / lines.length * .84 + h * .09, h / lines.length * .56, fg, w - 60)); };
 
 /* ---------- people ---------- */

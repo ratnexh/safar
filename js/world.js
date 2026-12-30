@@ -164,7 +164,7 @@ const poplar = () => { const p = [pt(cyl(.08, .16, 2, 5), 0xb9ab93, 0, 1, 0)], i
 const shrub = () => { const ic = new THREE.IcosahedronGeometry(1, 1), p = []; for (const [x, y, z, s] of [[0, .5, 0, .9], [.8, .35, .3, .6], [-.7, .35, -.2, .65]]) p.push(pt(ic, 0x7f8a5a, x, y, z, 0, x, 0, s, s * .7, s)); for (let i = 0; i < 12; i++) p.push(pt(new THREE.OctahedronGeometry(.08), 0xf08a1c, Math.cos(i * 2.4) * .8, .7 + (i % 3) * .15, Math.sin(i * 2.4) * .6)); return G.bake(p); };
 const blob = (c, w, h, y) => G.bake([Object.assign(pt(new THREE.OctahedronGeometry(1), c, 0, y, 0, 0, 0, 0, w, h, w), { shade: (a, b) => .6 + .4 * clamp((b - y + h) / h / 2, 0, 1) })]);
 const farPalm = G.bake([pt(cyl(.12, .18, 7.6, 3), 0x7b654d, .5, 3.8, 0, 0, 0, -.12), pt(new THREE.OctahedronGeometry(1), 0x3f8733, 1.1, 7.6, 0, 0, 0, 0, 2.5, .8, 2.5)]);
-const TREESET = { pahad: [[deodar(), buransh()], [far1, far2]], reg: [[khejri(), cactus()], [blob(0x7d8a45, 1.9, .9, 3.4), blob(0x5c8a4c, .35, 1.7, 1.6)]], tat: [[palm(), mango()], [farPalm, blob(0x2f7a35, 2.6, 2, 3.9)]], thand: [[poplar(), shrub()], [blob(0xb7b13b, .95, 3.9, 5), blob(0x7f8a5a, 1, .6, .5)]] };
+const TREESET = { deodar: [[deodar(), buransh()], [far1, far2]], reg: [[khejri(), cactus()], [blob(0x7d8a45, 1.9, .9, 3.4), blob(0x5c8a4c, .35, 1.7, 1.6)]], tat: [[palm(), mango()], [farPalm, blob(0x2f7a35, 2.6, 2, 3.9)]], thand: [[poplar(), shrub()], [blob(0xb7b13b, .95, 3.9, 5), blob(0x7f8a5a, 1, .6, .5)]] };
 const TREES = poisson(CH, 5.2, 21), ROCKS = poisson(CH, 17, 33);
 
 /* ---------- 7. grass that bends in the wind ---------- */

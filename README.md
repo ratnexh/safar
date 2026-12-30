@@ -10,6 +10,10 @@ Open `index.html` in a browser. There is nothing to install or build. An interne
 
 Four places: Himachal, Rajasthan, Kerala and Ladakh. Each has its own land, trees, buildings and animals, with 5 levels and a free ride.
 
+## Languages
+
+Hindi and English. Use the switch at the top of the menu. The English text is in `js/i18n.js`.
+
 ## Controls
 
 | Key | Action |
@@ -43,6 +47,7 @@ All models, textures and sounds are generated in code.
 
 - `js/core.js`: noise, road and terrain height
 - `js/locations.js`: the four places and all level goals
+- `js/i18n.js`: English text and the language switch
 - `js/sky.js`: sky and clouds
 - `js/world.js`: terrain, water, trees, grass and streaming
 - `js/props.js`: vehicles, people, animals and buildings

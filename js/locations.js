@@ -5,9 +5,9 @@ const c = (r, g, b) => [r, g, b];
    Levels: ride = passengers, coin = coins, dist = metres, earn = rupees, time = seconds, hits = most bumps allowed, t = time of day */
 G.LOCS = [
   { id: 'himachal', name: 'हिमाचल', sub: 'देवदार, बर्फ़ और झील', bg: 'linear-gradient(160deg,#7fb2d9,#2f6a48)', plate: 'HP 01 1947', start: .705,
-    oz: 0, ri: 0, wind: 1, ry: 16, rg: 1, base: 15, hill: 24, mb: 40, mh: 400, dune: 0, lake: .02, snow: 135, bare: 0, tree: 1, tb: 0, set: 'pahad', grass: 1, dry: 0, flow: 1,
+    oz: 0, ri: 0, wind: 1, ry: 16, rg: 1, base: 15, hill: 24, mb: 40, mh: 400, dune: 0, lake: .02, snow: 135, bare: 0, tree: 1, tb: 0, set: 'deodar', grass: 1, dry: 0, flow: 1,
     tG: c(1, 1, 1), tR: c(1, 1, 1), tD: c(1, 1, 1), wood: c(.045, .085, .05), peak: 1, psnow: 1, haze: 1500, cover: .455, scale: [0, 2, 4, 7, 9, 12, 14, 16], beat: .3,
-    animal: 'cow', aSay: 'गौ माता को रास्ता दो! (H)', flags: [0x2a62c9, 0xffffff, 0xd9263a, 0x1f9a4c, 0xf7c820], dh: ['शेर-ए-पहाड़ ढाबा', 'गरम चाय • मैगी', 'अपना पहाड़ी ढाबा'],
+    animal: 'cow', aSay: 'गौ माता को रास्ता दो! (H)', flags: [0x2a62c9, 0xffffff, 0xd9263a, 0x1f9a4c, 0xf7c820], dh: ['शेर-ए-पहाड़ ढाबा', 'गरम चाय • मैगी', 'अपना ढाबा'],
     vill: ['देवदार गाँव', 'चायपुर', 'नीलझील', 'बुरांश खेड़ा', 'घंटीधार', 'सेबबाग', 'बर्फ़ीली चौकी', 'सरसों ताल', 'कोहरा मोड़', 'मालपुर', 'झरनाघाट', 'ऊनवाला गाँव'],
     say: [['दुर्घटना से', 'देर भली'], ['पहाड़ सुंदर हैं', 'मोड़ अंधे हैं'], ['घर पर कोई', 'राह देख रहा है'], ['रफ़्तार कम', 'नज़ारे ज़्यादा'], ['आगे मोड़ है', 'चाय भी है'], ['हॉर्न बजाओ', 'गाय हटाओ']],
     levels: [{ n: 'पहली सवारी', ride: 1, time: 90, t: .5 }, { n: 'सिक्कों की सड़क', coin: 25, time: 95, t: .6 }, { n: 'तीन गाँव, तीन सवारी', ride: 3, time: 270, t: .705 }, { n: 'रात का रास्ता', ride: 2, time: 130, t: .93, hits: 3 }, { n: 'पहाड़ का उस्ताद', earn: 450, time: 215, t: .735, hits: 3 }] },

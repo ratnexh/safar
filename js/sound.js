@@ -1,4 +1,4 @@
-/* All sound is made live: engine, horn, wind, bells and a soft pahadi tune. */
+/* All sound is made live: engine, horn, wind, bells and a soft folk tune. */
 (() => {
 let A, master, eng, engG, lfo, windG, musG, on = true, nextNote = 0, step = 0;
 const noise = () => { const b = A.createBuffer(1, A.sampleRate * 2, A.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; const s = A.createBufferSource(); s.buffer = b; s.loop = true; return s; };

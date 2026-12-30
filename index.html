@@ -51,7 +51,9 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 #goalC{font-size:30px;font-weight:800;line-height:1.1;font-variant-numeric:tabular-nums}#goalC.low{color:var(--yel)}#goalT{font-size:18px;color:var(--yel)}#goalH{font-size:14px}
 .touch #goal{top:calc(180px + var(--t));padding:3px 12px}.touch #goalC{font-size:22px}.touch #goalT{font-size:15px}
 #start{background:linear-gradient(90deg,#2a0a10ee,#2a0a10b8 44%,#0000 74%);justify-content:center;padding-top:3vh;padding-bottom:3vh;overflow-y:auto;justify-content:safe center}
-#start h1{font-size:clamp(46px,7vw,92px);flex:none}#start h3{font-size:23px;margin:14px 0 8px}
+#start h1{font-size:clamp(46px,7vw,92px);flex:none}#lang{display:inline-flex;align-self:flex-start;margin-bottom:12px;border:3px solid var(--yel);border-radius:10px;overflow:hidden;background:#0006}
+#lang button{background:none;min-height:42px;padding:2px 18px;font-size:17px}#lang button[aria-pressed=true]{background:var(--yel);color:#3a0a12;font-weight:800}
+#start h3{font-size:23px;margin:14px 0 8px}
 #start>*{flex:none}
 #locs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;width:min(520px,100%)}
 .loc{position:relative;display:grid;text-align:left;padding:12px 14px 10px;border-radius:12px;border:3px solid #0000;min-height:92px;color:#fff;text-shadow:0 1px 3px #000b;align-content:end}
@@ -85,6 +87,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
   <div class="pad" id="padR"><button data-k="horn">पों</button><button data-k="down">ब्रेक</button><button data-k="up">गैस</button></div>
 </div>
 <div id="start" class="scr">
+  <div id="lang" role="group" aria-label="भाषा / Language"><button lang="hi">हिंदी</button><button lang="en">English</button></div>
   <h1>सफ़र</h1>
   <h3 class="yt">कहाँ चलना है?</h3>
   <div id="locs"></div>
@@ -97,12 +100,13 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 <div id="loading" class="scr" hidden><h2 id="loadT"></h2><p id="loadS"></p><div class="bar"><i id="loadB"></i></div></div>
 <div id="over" class="scr" hidden><div id="overStars" class="stars" hidden></div><h2 id="overT"></h2><p id="overS"></p><div id="overB"></div></div>
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
-<script src="js/core.js"></script>
-<script src="js/locations.js"></script>
-<script src="js/sky.js"></script>
-<script src="js/world.js"></script>
-<script src="js/props.js"></script>
-<script src="js/sound.js"></script>
-<script src="js/game.js"></script>
+<script src="js/core.js?v=3"></script>
+<script src="js/locations.js?v=3"></script>
+<script src="js/i18n.js?v=3"></script>
+<script src="js/sky.js?v=3"></script>
+<script src="js/world.js?v=3"></script>
+<script src="js/props.js?v=3"></script>
+<script src="js/sound.js?v=3"></script>
+<script src="js/game.js?v=3"></script>
 </body>
 </html>
